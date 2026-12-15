@@ -72,7 +72,8 @@ private fun GalagaApp(initialBest: Int, saveBest: (Int) -> Unit) {
   }
  }
 
- Box(Modifier.fillMaxSize().background(SPACE), contentAlignment = Alignment.Center) {\n  if (refresh == Int.MIN_VALUE) Spacer(Modifier.size(0.dp))
+ Box(Modifier.fillMaxSize().background(SPACE), contentAlignment = Alignment.Center) {
+  if (refresh == Int.MIN_VALUE) Spacer(Modifier.size(0.dp))
   Canvas(Modifier.fillMaxSize()
    .pointerInput(game.status) { detectTapGestures { if (game.status == "PLAYING") { game.fire(); if (sfx) tone.startTone(ToneGenerator.TONE_PROP_BEEP, 70) } } }
    .pointerInput(game.status) {
