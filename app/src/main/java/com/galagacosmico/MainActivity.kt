@@ -1,6 +1,8 @@
 package com.galagacosmico
 
 import android.os.Bundle
+import android.media.AudioManager
+import android.media.ToneGenerator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -51,8 +53,9 @@ class MainActivity : ComponentActivity() {
 private fun GalagaApp(initialBest: Int, saveBest: (Int) -> Unit) {
  val game = remember { ArcadeGame(initialBest) }
  var page by remember { mutableStateOf("home") }
- var music by remember { mutableStateOf(true) }
  var sfx by remember { mutableStateOf(true) }
+ val tone = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 65) }
+ DisposableEffect(Unit) { onDispose { tone.release() } }
  var speed by remember { mutableFloatStateOf(440f) }
  var refresh by remember { mutableIntStateOf(0) }
 
@@ -69,7 +72,7 @@ private fun GalagaApp(initialBest: Int, saveBest: (Int) -> Unit) {
 
  Box(Modifier.fillMaxSize().background(SPACE), contentAlignment = Alignment.Center) {\n  if (refresh == Int.MIN_VALUE) Spacer(Modifier.size(0.dp))
   Canvas(Modifier.fillMaxSize()
-   .pointerInput(game.status) { detectTapGestures { if (game.status == "PLAYING") game.fire() } }
+   .pointerInput(game.status) { detectTapGestures { if (game.status == "PLAYING") { game.fire(); if (sfx) tone.startTone(ToneGenerator.TONE_PROP_BEEP, 70) } } }
    .pointerInput(game.status) {
     detectDragGestures { change, drag ->
      change.consume()
@@ -96,8 +99,7 @@ private fun GalagaApp(initialBest: Int, saveBest: (Int) -> Unit) {
      "CONTROLES\nArrastra para mover la nave. Toca la pantalla o FUEGO para disparar.\n\nENEMIGOS\nBásico: 10 pts · Rápido: 20 pts\nZigzag: 25 pts · Cazador: 40 pts\nAcorazado: 50 pts\n\nMEJORAS\nTriple disparo, ráfaga, escudo y vida extra.\n\nJEFES\nAparece uno cada 10 niveles.\n\nNIVELES\n50 niveles con dificultad progresiva.") { page = "home" }
     "settings" -> Column(Modifier.fillMaxWidth().padding(28.dp).background(Color(0xEE090821)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
      NeonTitle("CONFIGURACIÓN")
-     SettingSwitch("Música", music) { music = it }
-     SettingSwitch("Efectos de sonido", sfx) { sfx = it }
+     SettingSwitch("Sonido de disparo", sfx) { sfx = it }
      Text("Velocidad de proyectiles", color = Color.White)
      Row {
       listOf("Lenta" to 300f, "Normal" to 440f, "Rápida" to 600f).forEach { pair ->
@@ -132,7 +134,7 @@ private fun GalagaApp(initialBest: Int, saveBest: (Int) -> Unit) {
     val active = listOf(if (game.triple > 0) "TRIPLE" else "", if (game.rapid > 0) "RÁFAGA" else "", if (game.shield) "ESCUDO" else "").filter { it.isNotEmpty() }.joinToString("   ")
     Text(active, color = GOLD, fontSize = 11.sp)
    }
-   NeonButton("FUEGO", Modifier.align(Alignment.BottomEnd).padding(16.dp)) { game.fire() }
+   NeonButton("FUEGO", Modifier.align(Alignment.BottomEnd).padding(16.dp)) { game.fire(); if (sfx) tone.startTone(ToneGenerator.TONE_PROP_BEEP, 70) }
   }
  }
 }
